@@ -10,7 +10,7 @@ Implementation starts from **feature/ml-model** at **551b347**. The implementati
 | Terrain | Verified calibrated array DEMs, unequal spacing, flat and inclined planes, planar detrending, slope and roughness rejection, incompatible units, and nodata. |
 | Illumination | Verified supplied fractions and the image-luma snapshot proxy. Missing layers and unknown pixels produce explicit assessment states. |
 | Ranking | Verified eligibility precedes scoring, profile-dependent ordering on the same scene, deterministic ties and separation, and empty results. The offline demo has 51 eligible of 60 candidates, and the restrictive run has zero eligible. |
-| Streamlit and CLI | Verified Windows execution of both entry points, Streamlit HTTP health and the demo/profile swap using the Streamlit testing API. CI is configured for Windows and Linux. |
+| Web app and CLI | The FastAPI web app serves a standalone browser interface. Automated tests cover demo parity with the CLI, uploads, and invalid metadata. CI is configured for Windows and Linux. |
 | Exports | Verified reproducible JSON, CSV and PNG from the direct demo and YAML demo commands, with ranking, reasons, thresholds, evidence and provenance. |
 
 ## Outstanding evidence and optional extensions

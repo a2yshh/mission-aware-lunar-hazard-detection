@@ -1,4 +1,4 @@
-"""Shared analysis for CLI, Streamlit and Python callers."""
+"""Shared analysis for the CLI, web API and Python callers."""
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from importlib.metadata import version

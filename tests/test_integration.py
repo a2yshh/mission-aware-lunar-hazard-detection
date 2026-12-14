@@ -8,7 +8,6 @@ from io import BytesIO
 import cv2
 import numpy as np
 from PIL import Image as PilImage
-from streamlit.testing.v1 import AppTest
 
 from mission_analysis.demo import demo_scene, demo_settings
 from mission_analysis.detection import ClassicalDetector
@@ -76,20 +75,6 @@ def test_optional_model_missing_asset_is_reported_without_inference(tmp_path):
     run_detector(scene, LunarYoloDetector(tmp_path / "missing.pt"))
     assert scene.detections is None
     assert "checkpoint missing" in scene.detector_error
-
-
-def test_streamlit_demo_ranks_and_compares():
-    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    assert not app.exception
-    app.button[0].click().run()
-    assert not app.exception
-    assert {metric.label: metric.value for metric in app.metric}["Eligible footprints"] == "51"
-    comparison = app.dataframe[0].value
-    assert comparison.loc[1, "First footprint"] != comparison.loc[2, "First footprint"]
-    app.selectbox(key="result_mission").set_value("solar_rover").run()
-    assert not app.exception
-    assert app.selectbox(key="result_mission").value == "solar_rover"
-
 
 
 def test_file_configuration_with_physical_rasters(tmp_path):

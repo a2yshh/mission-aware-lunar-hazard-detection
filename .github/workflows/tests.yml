@@ -10,7 +10,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       MPLBACKEND: Agg
-      STREAMLIT_BROWSER_GATHER_USAGE_STATS: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

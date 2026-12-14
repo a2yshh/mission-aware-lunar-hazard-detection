@@ -14,7 +14,7 @@ py -3.12 -m venv .venv
 python -m pip install -r requirements.txt
 ~~~
 
-If PowerShell blocks activation, use **.\.venv\Scripts\python.exe** in place of **python** and **.\.venv\Scripts\streamlit.exe** in place of **streamlit**.
+If PowerShell blocks activation, use **.\.venv\Scripts\python.exe** in place of **python**.
 
 **Linux**
 
@@ -30,11 +30,11 @@ python -m pip install -r requirements.txt
 python -m mission_analysis.cli demo --output outputs/demo
 python -m mission_analysis.cli analyze --config configs/demo.yaml --output outputs/analysis
 python -m mission_analysis.cli analyze --config configs/restrictive.yaml --output outputs/restrictive
-streamlit run app.py
+python -m mission_analysis.web
 python -m pytest -q
 ~~~
 
-In Streamlit, select **Synthetic demonstration** and click **Run assessment**. Use **View rankings for** to switch missions while keeping the footprints and constraints fixed. The three tabs show the map, score contributions and comparison, plus eligibility and provenance. Each run offers a CSV, JSON and PNG download. Select **Restrictive demo** to reproduce the empty-ranking example.
+Open [the local web app](http://127.0.0.1:8766). It loads the synthetic demonstration automatically. Switch mission profiles to compare rankings on the same map. Click **Configure run** to upload your own scene or select the restrictive example. Candidate CSV, assessment JSON, and a PNG of the current map are available for download.
 
 In the deterministic demo, 51 of 60 sites are eligible. The western half is flat with illumination 0.20. The eastern half has a 9° incline with illumination 0.85. Solar rover ranks the bright east first at **(90, 6) m**, while science ranks the flat west first at **(6, 6) m**. The center at **(54, 30) m** overlaps the synthetic crater and is excluded in every profile. The restrictive configuration returns zero eligible sites.
 
@@ -42,7 +42,7 @@ In the deterministic demo, 51 of 60 sites are eligible. The western half is flat
 
 ## Analyze a scene
 
-Use the Streamlit upload form or copy the structure of [the image configuration](configs/public-lunar.yaml) or [the CSV configuration](configs/legacy.yaml). Each YAML asset declares the matching scene ID, orientation **upper_left_x_right_y_down**, and alignment **declared_same_grid**. YAML paths are relative to the configuration file. The upload form asks you to confirm the same registration. Declare physical x and y pixel scales independently when measured. Without them, horizontal positions and distances are in pixels. All physical positions are relative to the image origin.
+Use the browser upload form or copy the structure of [the image configuration](configs/public-lunar.yaml) or [the CSV configuration](configs/legacy.yaml). Each YAML asset declares the matching scene ID, orientation **upper_left_x_right_y_down**, and alignment **declared_same_grid**. YAML paths are relative to the configuration file. The upload form asks you to confirm the same registration. Declare physical x and y pixel scales independently when measured. Without them, horizontal positions and distances are in pixels. All physical positions are relative to the image origin.
 
 | Input | Contract |
 |---|---|
@@ -124,6 +124,6 @@ The training configuration starts from the pinned lunar checkpoint. For validati
 - **scene.py**, **inputs.py**, and **craters.py** validate the inputs and transform detections into full bounding boxes on a shared local grid.
 - **detection.py**, **learned.py**, **terrain.py**, and **illumination.py** provide evidence and explicit coverage.
 - **candidates.py**, **scoring.py**, and **pipeline.py** generate footprints, apply hard constraints first, then score eligible footprints across all profiles.
-- **cli.py** and **app.py** use the same pipeline. **exports.py** serializes the report and renders the map.
+- **cli.py** and **web.py** use the same pipeline. The browser interface lives in **frontend/** and is served by FastAPI on localhost. It uses standard HTML, CSS and JavaScript without a separate build step. **exports.py** provides the CLI reports and map.
 
 The candidate CSV contains coordinates, status, rejection reasons, measurements, and the selected profile's scores and contributions. The JSON includes all profiles, data fingerprints, units, parameters, evidence types, missing components, and effective weights. Re-run with the same source files and configuration, using the hashes to check the files. The PNG shows rank, coverage status, and mapped crater boxes. For the exact formulas, limitations, and verification record, see [Methodology](docs/METHODOLOGY.md) and [Project status](PROJECT_STATUS.md).

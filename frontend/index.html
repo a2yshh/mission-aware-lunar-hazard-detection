@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111718">
+  <title>Lunar Landing Assessment</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Lunar Landing Assessment</span>
+    </div>
+    <div class="header-actions">
+      <button class="quiet" id="edit-settings" type="button">Configure run</button>
+      <button class="primary" id="load-demo" type="button">Load demo</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="heading">
+      <div>
+        <p class="eyebrow" id="scene-kind">Synthetic demonstration</p>
+        <h1>Landing site assessment</h1>
+        <p id="scene-summary" class="muted">Compare candidate footprints under different mission priorities.</p>
+      </div>
+      <div class="metrics" id="metrics" aria-live="polite"></div>
+    </section>
+    <p id="notification" class="notification" role="status" hidden></p>
+
+    <div class="work-grid">
+      <section class="panel map-panel" aria-labelledby="scene-title">
+        <header class="panel-title">
+          <div>
+            <p class="eyebrow">Study area</p>
+            <h2 id="scene-title">Scene map</h2>
+          </div>
+          <button class="quiet" id="download-map" type="button" disabled>PNG</button>
+        </header>
+        <div class="map-frame">
+          <canvas id="scene-map" aria-label="Assessment map with numbered landing footprints" role="img" width="1200" height="760"></canvas>
+          <p id="map-placeholder">Preparing scene…</p>
+        </div>
+        <div class="map-controls" aria-label="Map layers">
+          <label><input id="layer-boxes" type="checkbox" checked> Crater boxes</label>
+          <label><input id="layer-status" type="checkbox" checked> Eligibility</label>
+          <label><input id="layer-slope" type="checkbox" disabled> Slope</label>
+          <label><input id="layer-light" type="checkbox" disabled> Illumination</label>
+        </div>
+        <div class="legend" id="map-legend">
+          <span><i class="key ranked"></i> Ranked footprint</span>
+          <span><i class="key eligible"></i> Eligible center</span>
+          <span><i class="key rejected"></i> Hazard rejection</span>
+          <span><i class="key unknown"></i> Insufficient data</span>
+        </div>
+      </section>
+
+      <aside class="panel results" aria-labelledby="ranking-title">
+        <header class="panel-title">
+          <div><p class="eyebrow">Mission profile</p><h2 id="ranking-title">Ranked footprints</h2></div>
+        </header>
+        <div id="profiles" class="profiles" aria-label="Mission profiles"></div>
+        <ol id="ranking" class="ranking"></ol>
+        <div id="site-detail" class="site-detail" hidden></div>
+        <section class="comparison" aria-labelledby="comparison-title">
+          <h3 id="comparison-title">First choice by mission</h3>
+          <div id="comparison"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel evidence" aria-labelledby="evidence-title">
+      <header class="panel-title">
+        <div><p class="eyebrow">Assessment record</p><h2 id="evidence-title">Evidence and exports</h2></div>
+        <div class="header-actions">
+          <button class="quiet" id="download-csv" type="button" disabled>Candidate CSV</button>
+          <button class="quiet" id="download-json" type="button" disabled>Assessment JSON</button>
+        </div>
+      </header>
+      <div id="evidence-summary" class="evidence-summary"></div>
+      <details><summary>Inspect candidates and rejection reasons</summary>
+        <label class="field inspector">Candidate<select id="candidate-inspector"></select></label>
+        <pre id="candidate-data"></pre>
+      </details>
+      <details><summary>View data provenance and effective weights</summary><pre id="provenance-data"></pre></details>
+    </section>
+    <footer>Research prototype · settings and scores are for comparative screening.</footer>
+  </main>
+
+  <dialog id="settings-dialog">
+    <form id="settings-form">
+      <header class="panel-title">
+        <div><p class="eyebrow">Study setup</p><h2>Configure assessment</h2></div>
+        <button type="button" class="quiet" id="cancel-settings">Close</button>
+      </header>
+      <label class="field">Data source
+        <select name="source" id="source">
+          <option value="demo">Synthetic demonstration</option>
+          <option value="upload">Upload a scene</option>
+        </select>
+      </label>
+      <fieldset id="upload-fields" hidden disabled>
+        <legend>Scene inputs</legend>
+        <div class="form-grid">
+          <label class="field">Scene ID<input name="scene_id" placeholder="e.g. nac_tile_01"></label>
+          <label class="field">Source image<input name="image" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff"></label>
+          <label class="field">Source width (px)<input name="width" type="number" min="1" step="1" placeholder="If no image"></label>
+          <label class="field">Source height (px)<input name="height" type="number" min="1" step="1" placeholder="If no image"></label>
+          <label class="field">Horizontal scale (m/px)<input name="dx_m" type="number" min="0.000000001" step="any"></label>
+          <label class="field">Vertical scale (m/px)<input name="dy_m" type="number" min="0.000000001" step="any"></label>
+          <label class="field">Crater input<select name="detector" id="detector">
+            <option value="supplied">Supplied crater CSV</option>
+            <option value="classical">Experimental classical detector</option>
+            <option value="learned" hidden disabled>Experimental lunar YOLO</option>
+            <option value="none">No crater input</option>
+          </select></label>
+        </div>
+        <fieldset id="detection-fields">
+          <legend>Supplied predictions</legend>
+          <div class="form-grid">
+            <label class="field">Crater CSV<input name="detections" type="file" accept=".csv"></label>
+            <label class="field">Coverage mask (.npy)<input name="coverage" type="file" accept=".npy"></label>
+            <label class="field">Prediction source<input name="detection_source"></label>
+            <label class="field">Box format<select name="bbox_format"><option value="">Choose format</option><option>xyxy</option><option>xywh</option><option>cxcywh</option></select></label>
+            <label class="field">Box coordinate units<select name="coordinates"><option value="">Choose units</option><option>pixels</option><option>normalized</option></select></label>
+          </div>
+        </fieldset>
+        <div class="form-grid">
+          <label class="field">Elevation (.npy)<input name="dem" type="file" accept=".npy"></label>
+          <label class="field">Elevation units<select name="elevation_unit"><option>m</option><option>km</option><option>cm</option></select></label>
+          <label class="field">Elevation nodata<input name="dem_nodata" type="number" step="any"></label>
+          <label class="field">Illumination fractions (.npy)<input name="illumination" type="file" accept=".npy"></label>
+          <label class="field">Illumination nodata<input name="illumination_nodata" type="number" step="any"></label>
+        </div>
+        <label class="check"><input name="aligned" type="checkbox"> All inputs share a grid with the origin at the upper-left edge, x right and y down.</label>
+      </fieldset>
+      <fieldset>
+        <legend>Candidate settings</legend>
+        <div class="form-grid">
+          <label class="field">Mission profile<select name="mission"><option value="standard">Standard</option><option value="solar_rover">Solar rover</option><option value="science">Science</option></select></label>
+          <label class="field">Required evidence<select name="mode"><option value="full">Require all inputs</option><option value="limited">Allow limited assessment</option></select></label>
+          <label class="field">Footprint radius<input name="radius" type="number" min=".001" step="any" required></label>
+          <label class="field">Grid spacing<input name="spacing" type="number" min=".001" step="any" required></label>
+          <label class="field">Crater buffer<input name="crater_buffer" type="number" min="0" step="any" required></label>
+          <label class="field">Clearance saturation distance<input name="clearance_target" type="number" min=".001" step="any" required></label>
+          <label class="field">Maximum slope (deg)<input name="max_slope_deg" type="number" min=".001" max="90" step="any" required></label>
+          <label class="field">Maximum roughness (m RMS)<input name="max_roughness_m" type="number" min=".001" step="any" required></label>
+          <label class="field">Recommendation count<input name="top_k" type="number" min="1" max="100" required></label>
+          <label class="field">Minimum separation<input name="separation" type="number" min="0" step="any" required></label>
+          <label class="field">Brightness threshold<input name="shadow_threshold" type="number" min="0" max="1" step="any" required></label>
+        </div>
+        <p class="muted">Distances use meters when both physical scales are supplied, otherwise pixels.</p>
+        <label class="check" id="restrictive-row"><input name="restrictive" type="checkbox"> Restrictive demo with no eligible sites</label>
+      </fieldset>
+      <p id="form-error" class="notification" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="primary" id="run-assessment">Run assessment</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

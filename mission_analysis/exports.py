@@ -1,4 +1,4 @@
-"""Portable reports and a consistent map for CLI and Streamlit."""
+"""Portable reports and a consistent map for command-line analysis."""
 import csv
 from io import BytesIO, StringIO
 import json
@@ -46,7 +46,7 @@ MAP_LOCK = Lock()
 
 def map_png(analysis, mission=None, *, craters=True, terrain=False, illumination=False,
             eligibility=True):
-    # Matplotlib's font cache and rendering state are shared by Streamlit threads.
+    # Matplotlib's font cache and rendering state are shared across threads.
     with MAP_LOCK:
         return _render_map(analysis, mission, craters, terrain, illumination, eligibility)
 

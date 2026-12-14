@@ -1,96 +1,40 @@
+"""Mission weights and scoring after hard constraints have been evaluated."""
 import math
 
+from .scene import number
 
 MISSION_WEIGHTS = {
-    "standard": {
-        "crater_safety": 0.50,
-        "terrain": 0.30,
-        "illumination": 0.20,
-    },
-    "solar_rover": {
-        "crater_safety": 0.40,
-        "terrain": 0.20,
-        "illumination": 0.40,
-    },
-    "science": {
-        "crater_safety": 0.40,
-        "terrain": 0.40,
-        "illumination": 0.20,
-    },
+    "standard": {"crater_safety": .50, "terrain": .30, "illumination": .20},
+    "solar_rover": {"crater_safety": .40, "terrain": .20, "illumination": .40},
+    "science": {"crater_safety": .40, "terrain": .40, "illumination": .20},
 }
+COMPONENTS = tuple(MISSION_WEIGHTS["standard"])
 
 
-def clamp(value, minimum=0.0, maximum=100.0):
-    return max(minimum, min(value, maximum))
+def normalize_weights(weights):
+    if not isinstance(weights, dict) or set(weights) != set(COMPONENTS):
+        raise ValueError(f"Mission weights must include exactly {', '.join(COMPONENTS)}")
+    values = {key: number(weights[key], f"{key} weight", minimum=0) for key in COMPONENTS}
+    largest = max(values.values())
+    if largest == 0:
+        raise ValueError("Mission weight total must be positive")
+    scaled = {key: value / largest for key, value in values.items()}
+    total = sum(scaled.values())
+    return {key: value / total for key, value in scaled.items()}
 
 
-def crater_safety_score(
-    candidate_x,
-    candidate_y,
-    candidate_radius,
-    craters,
-):
-    """
-    Calculates how safe a candidate landing location is
-    based on its distance from detected craters.
-
-    craters:
-        list of dictionaries containing:
-        x, y, radius
-    """
-
-    if not craters:
-        return 100.0
-
-    min_distance = float("inf")
-
-    for crater in craters:
-        dx = candidate_x - crater["x"]
-        dy = candidate_y - crater["y"]
-
-        distance = math.sqrt(dx**2 + dy**2)
-
-        # Distance from candidate boundary to crater boundary
-        clearance = distance - candidate_radius - crater["radius"]
-
-        min_distance = min(min_distance, clearance)
-
-    # Very close to crater → dangerous
-    if min_distance <= 0:
-        return 0.0
-
-    # Safe once sufficiently far away
-    safe_distance = candidate_radius * 3
-
-    score = (min_distance / safe_distance) * 100
-
-    return clamp(score)
+def weighted_score(scores, weights):
+    values = {key: number(value, f"{key} score", minimum=0, maximum=100)
+              for key, value in scores.items()}
+    contributions = {key: values[key] * weight for key, weight in weights.items()}
+    return math.fsum(contributions.values()), contributions
 
 
-def calculate_site_score(
-    crater_safety,
-    terrain_score,
-    illumination_score,
-    mission="standard",
-):
-    """
-    Calculates final mission-aware landing score.
-    """
-
+def calculate_site_score(crater_safety, terrain_score, illumination_score, mission="standard"):
+    """Aggregate three validated scores. Eligibility is decided by the analysis pipeline."""
     mission = mission.lower()
-
     if mission not in MISSION_WEIGHTS:
-        raise ValueError(
-            f"Unknown mission '{mission}'. "
-            f"Choose from: {list(MISSION_WEIGHTS)}"
-        )
-
-    weights = MISSION_WEIGHTS[mission]
-
-    score = (
-        weights["crater_safety"] * crater_safety
-        + weights["terrain"] * terrain_score
-        + weights["illumination"] * illumination_score
-    )
-
-    return round(clamp(score), 2)
+        raise ValueError(f"Unknown mission {mission!r}. Choose from {list(MISSION_WEIGHTS)}")
+    scores = dict(zip(COMPONENTS, (crater_safety, terrain_score, illumination_score)))
+    score, _ = weighted_score(scores, normalize_weights(MISSION_WEIGHTS[mission]))
+    return score

@@ -1,0 +1,4 @@
+demo: synthetic_v1
+settings:
+  crater_buffer: 200
+  clearance_target: 230

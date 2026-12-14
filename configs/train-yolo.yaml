@@ -1,0 +1,14 @@
+# This reruns fine-tuning on a locally prepared, scene-disjoint dataset.
+model: models/best.pt
+data: outputs/model-split/dataset.yaml
+imgsz: 1024
+epochs: 15
+patience: 5
+batch: 4
+seed: 23
+deterministic: true
+workers: 0
+fliplr: 0.5
+flipud: 0.5
+project: runs/craters
+name: scene-disjoint

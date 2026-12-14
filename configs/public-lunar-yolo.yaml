@@ -1,0 +1,27 @@
+scene:
+  scene_id: lroc_giordano_bruno_featured_mosaic
+  width: 1215
+  height: 1215
+image:
+  path: ../data/external/gb_center_thumb.png
+  scene_id: lroc_giordano_bruno_featured_mosaic
+  orientation: upper_left_x_right_y_down
+  alignment: declared_same_grid
+  provenance:
+    kind: public_observation_display_product
+    source: https://lroc.im-ldi.com/images/623
+    license: NASA/GSFC/Arizona State University. See the LROC Terms of Use and Citation Policy.
+detector:
+  backend: lunar_yolo
+  settings:
+    weights: ../models/best.pt
+    confidence: 0.25
+    input_size: 1024
+    device: cpu
+settings:
+  mode: limited
+  radius: 15
+  spacing: 85
+  crater_buffer: 8
+  clearance_target: 60
+  separation: 110

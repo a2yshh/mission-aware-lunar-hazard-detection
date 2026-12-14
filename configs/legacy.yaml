@@ -1,0 +1,22 @@
+# Coordinate-only importer example. The working frame and interpretation are assumptions.
+scene:
+  scene_id: crater_explorer_legacy_canvas
+  width: 416
+  height: 416
+detections:
+  path: ../data/pred_data_firstest.csv
+  scene_id: crater_explorer_legacy_canvas
+  orientation: upper_left_x_right_y_down
+  alignment: declared_same_grid
+  bbox_format: xyxy
+  coordinates: normalized
+  provenance:
+    kind: legacy_supplied_predictions
+    source: https://github.com/firestarx35/Crater-Explorer/blob/f90946e53268bdbec246c3e02ed2f2ace212e8d5/static/csv/pred_data.csv
+    interpretation: Unverified xyxy on a 416 by 416 reference canvas. Original row-to-image pairing is unresolved.
+settings:
+  mode: limited
+  radius: 9
+  spacing: 25
+  clearance_target: 35
+  separation: 40
